@@ -51,12 +51,17 @@ export default function SongDetails() {
       setSongDetails(response.data);
     }
     setIsExtendDesc(false);
-    setLyricsColor({
-      background: defaultLyricsBG,
-      isDark: true,
-    });
     fetchData();
   }, [song]);
+
+  useEffect(() => {
+    if (!songDetails?.cover_url) {
+      setLyricsColor({
+        background: defaultLyricsBG,
+        isDark: true,
+      });
+    }
+  }, [songDetails]);
 
   if (isLoading) return <SongDetailsLoading />;
 
