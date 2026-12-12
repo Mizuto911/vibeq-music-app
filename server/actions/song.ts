@@ -11,6 +11,14 @@ export type Song = {
   extType: string;
 };
 
+export type SongDetails = {
+  cover_url?: string;
+  title: string;
+  artist_name: string;
+  profile_url?: string;
+  artist_description: string;
+};
+
 export async function getSongs() {
   const songs =
     await db`SELECT songs.id, cover_url, title, name AS artist_name FROM songs LEFT JOIN artists on songs.artist_id = artists.id`;
@@ -23,6 +31,16 @@ export async function getSong(id: string) {
   if (!song)
     return { success: false, error: `Song with ID ${id} does not exist.` };
   return { success: true, data: song };
+}
+
+export async function getSongDetails(
+  id: string,
+): Promise<{ success: boolean; data?: SongDetails; error?: string }> {
+  const [song] =
+    await db`SELECT cover_url, title, name AS artist_name, profile_url, description AS artist_description FROM songs LEFT JOIN artists on songs.artist_id = artists.id WHERE songs.id = ${id}`;
+  if (!song)
+    return { success: false, error: `Song with ID ${id} does not exist.` };
+  return { success: true, data: song as SongDetails };
 }
 
 export async function requestSongUploadURL(extType: string) {
