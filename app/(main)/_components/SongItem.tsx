@@ -34,6 +34,7 @@ export default async function SongItem({
         )}
         <Link
           href={getSongQuery()}
+          replace
           className="w-12 h-12 translate-y-2 cursor-pointer opacity-0 rounded-full bg-accent absolute mb-2 me-2 right-0 bottom-0 grid place-content-center shadow-xl group-hover:translate-y-0 group-hover:opacity-100 hover:scale-110 active:scale-95 transition-all"
         >
           <Icons.Play className="text-background text-lg" />
