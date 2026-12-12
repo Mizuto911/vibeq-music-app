@@ -66,7 +66,7 @@ export default function UserMenu({ user }: UserMenuProps) {
             </div>
             {showDropDown && (
               <div
-                className="absolute top-10 right-0 w-50 rounded-xl p-1 bg-background-lighter shadow-xl flex flex-col gap-2 z-10"
+                className="absolute top-10 right-0 w-50 rounded-xl p-1 bg-background-lighter shadow-xl flex flex-col gap-2 z-50"
                 ref={dropDownRef}
               >
                 <Link
