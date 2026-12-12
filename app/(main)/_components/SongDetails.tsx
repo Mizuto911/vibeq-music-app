@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { getSongDetails, type SongDetails } from "@/server/actions/song";
 import useDominantColorPicker from "@/hooks/useDominantColorPicker";
+import SongDetailsLoading from "./SongDetailsLoading";
 import clsx from "clsx";
 
 export type LyricsBackground = {
@@ -14,12 +15,15 @@ export type LyricsBackground = {
   isDark: boolean;
 };
 
+export const defaultLyricsBG = "#5a1b22";
+
 export default function SongDetails() {
   const currentParams = useSearchParams();
+  const [isLoading, setIsLoading] = useState(false);
   const [songDetails, setSongDetails] = useState<SongDetails | null>(null);
   const [isExtendDesc, setIsExtendDesc] = useState(false);
   const [lyricsColor, setLyricsColor] = useState<LyricsBackground>({
-    background: "#5a1b22",
+    background: defaultLyricsBG,
     isDark: true,
   });
   const song = currentParams.get("song");
@@ -37,20 +41,24 @@ export default function SongDetails() {
         setSongDetails(null);
         return;
       }
+      setIsLoading(true);
       const response = await getSongDetails(song);
+      setIsLoading(false);
       if (!response.success || !response.data) {
         console.log(response.error);
         return;
       }
       setSongDetails(response.data);
     }
-    fetchData();
     setIsExtendDesc(false);
     setLyricsColor({
-      background: "#5a1b22",
+      background: defaultLyricsBG,
       isDark: true,
     });
+    fetchData();
   }, [song]);
+
+  if (isLoading) return <SongDetailsLoading />;
 
   return (
     <section className="rounded-md bg-background-light w-70 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full">
