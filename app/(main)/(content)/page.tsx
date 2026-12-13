@@ -14,7 +14,7 @@ interface HomeProps {
 
 export default async function Home({ searchParams }: HomeProps) {
   return (
-    <section className="relative min-h-0 flex-1 overflow-y-auto rounded-md bg-background-light px-8 py-4 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full">
+    <section className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-md bg-background-light px-8 py-4 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full">
       <Suspense fallback={null}>
         <NavMenu searchParams={searchParams} />
       </Suspense>
