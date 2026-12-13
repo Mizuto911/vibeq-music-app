@@ -6,6 +6,7 @@ import UserMenu from "../_components/UserMenu";
 import SongDetails from "../_components/SongDetails";
 import { ReactNode } from "react";
 import MusicPlayer from "../_components/MusicPlayer";
+import UserLibrary from "../_components/UserLibrary";
 
 interface MainRootProps {
   children: ReactNode;
@@ -25,20 +26,8 @@ export default async function MainRoot({ children }: MainRootProps) {
         <SearchBar />
         <UserMenu user={user} />
       </header>
-      <main className="flex min-h-0 w-full flex-1 justify-between gap-2">
-        <section className="rounded-md bg-background-light p-4 w-70">
-          <div className="flex justify-between items-center">
-            <h2 className="text-md font-bold">Your Library</h2>
-            <div className="flex gap-2">
-              <button className="text-xl bg-background-lighter p-4 w-6 h-6 rounded-full grid place-content-center">
-                +
-              </button>
-              <button className="grid place-content-center">
-                <Icons.Expand className="text-xl" />
-              </button>
-            </div>
-          </div>
-        </section>
+      <main className="flex min-h-0 w-full flex-1 justify-between">
+        <UserLibrary />
         {children}
         <SongDetails />
       </main>

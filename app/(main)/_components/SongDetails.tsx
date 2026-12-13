@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import Icons from "@/utils/icons";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, Ref } from "react";
 import { useSearchParams } from "next/navigation";
 import { getSongDetails, type SongDetails } from "@/server/actions/song";
 import useDominantColorPicker from "@/hooks/useDominantColorPicker";
+import useResizeWidth from "@/hooks/useResizeWidth";
 import SongDetailsLoading from "./SongDetailsLoading";
 import clsx from "clsx";
 
@@ -18,6 +19,33 @@ export type LyricsBackground = {
 export const defaultLyricsBG = "#5a1b22";
 
 export default function SongDetails() {
+  const { sectionRef, width, onPointerDown } = useResizeWidth(
+    280,
+    250,
+    500,
+    true,
+    () => (document.documentElement.style.cursor = "ew-resize"),
+    () => (document.documentElement.style.cursor = ""),
+  );
+
+  return (
+    <div className="flex">
+      <div
+        onPointerDown={onPointerDown}
+        className="w-2 h-full hover:cursor-ew-resize"
+      ></div>
+      <SongDetailsSection width={width} ref={sectionRef} />
+    </div>
+  );
+}
+
+function SongDetailsSection({
+  width,
+  ref,
+}: {
+  width: number;
+  ref: Ref<HTMLDivElement>;
+}) {
   const currentParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [songDetails, setSongDetails] = useState<SongDetails | null>(null);
@@ -63,10 +91,14 @@ export default function SongDetails() {
     }
   }, [songDetails]);
 
-  if (isLoading) return <SongDetailsLoading />;
+  if (isLoading) return <SongDetailsLoading width={width} />;
 
   return (
-    <section className="rounded-md bg-background-light w-70 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full">
+    <section
+      ref={ref}
+      className="rounded-md bg-background-light overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full"
+      style={{ width }}
+    >
       {songDetails ? (
         <>
           {songDetails.cover_url ? (

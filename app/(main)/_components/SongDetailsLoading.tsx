@@ -1,9 +1,12 @@
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
-export default function SongDetailsLoading() {
+export default function SongDetailsLoading({ width }: { width: number }) {
   return (
-    <section className="rounded-md bg-background-light w-70 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full">
+    <section
+      className="rounded-md bg-background-light w-70 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full"
+      style={{ width }}
+    >
       <div className="m-4 aspect-square relative">
         <Skeleton
           className="mb-4 pt-1 min-w-36"
