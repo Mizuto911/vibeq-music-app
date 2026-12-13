@@ -1,11 +1,12 @@
 import PopularSongItem from "@/app/(main)/_components/PopularSongItem";
 import { getArtist, Artist } from "@/server/actions/artist";
 import SongItem from "@/app/(main)/_components/SongItem";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import Icons from "@/utils/icons";
-import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
+import ArtistPageHeader from "@/app/(main)/_components/ArtistPageHeader";
 
 interface ArtistPageProps {
   params: Promise<{ artistID?: string }>;
@@ -16,39 +17,29 @@ export default async function ArtistPage({
   params,
   searchParams,
 }: ArtistPageProps) {
-  const { artistID } = await params;
+  "use cache";
+  cacheLife("days");
 
+  const { artistID } = await params;
   if (!artistID) {
     // Error State
     return;
   }
-
   const artistData = await getArtist(artistID);
-
   if (!artistData.success) {
     // Error State
     return;
   }
-
   const artist = artistData.data as Artist;
 
   return (
     <section className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-md bg-background-light [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb [&::-webkit-scrollbar-thumb]:rounded-full">
-      <div className="h-70 bg-red-500 p-5 flex gap-6">
-        <div className="h-full aspect-square shadow-xl shadow-background rounded-full">
-          <Image
-            className="w-full h-full object-cover rounded-full"
-            src={artist.profile_url as string}
-            alt={`${artist.name} Profile Photo`}
-            width={1000}
-            height={1000}
-          />
-        </div>
+      <ArtistPageHeader artist={artist}>
         <div className="h-full flex flex-col justify-end gap-4">
           <h1 className="text-7xl font-bold">{artist.name}</h1>
           <p className="text-xl">1M monthly listeners</p>
         </div>
-      </div>
+      </ArtistPageHeader>
       <div className="p-5 flex items-center gap-5">
         <button className="w-13 h-13 cursor-pointer rounded-full bg-accent grid place-content-center shadow-xl hover:scale-110 transition-all">
           <Icons.Play className="text-background text-lg" />
