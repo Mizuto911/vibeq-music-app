@@ -54,6 +54,7 @@ function SongDetailsSection({
     background: defaultLyricsBG,
     isDark: true,
   });
+  const descRef = useRef<HTMLParagraphElement>(null);
   const song = currentParams.get("song");
 
   const dominantColorPicker = useDominantColorPicker((color) => {
@@ -62,6 +63,10 @@ function SongDetailsSection({
       isDark: color.isDark,
     });
   });
+
+  const ellipsisActive = descRef.current
+    ? descRef.current.scrollHeight > descRef.current.clientHeight
+    : false;
 
   useEffect(() => {
     async function fetchData() {
@@ -205,6 +210,7 @@ function SongDetailsSection({
                 </button>
               </div>
               <p
+                ref={descRef}
                 className={clsx(
                   "mt-4 opacity-50 text-sm text-justify",
                   !isExtendDesc && "line-clamp-4",
@@ -212,12 +218,14 @@ function SongDetailsSection({
               >
                 {songDetails.artist_description}
               </p>
-              <button
-                onClick={() => setIsExtendDesc((prev) => !prev)}
-                className="text-sm mt-2 font-bold opacity-50 hover:underline cursor-pointer ml-auto"
-              >
-                {isExtendDesc ? "See less" : "See more"}
-              </button>
+              {ellipsisActive && (
+                <button
+                  onClick={() => setIsExtendDesc((prev) => !prev)}
+                  className="text-sm mt-2 font-bold opacity-50 hover:underline cursor-pointer ml-auto"
+                >
+                  {isExtendDesc ? "See less" : "See more"}
+                </button>
+              )}
             </div>
           </div>
           <div className="rounded-xl bg-background-lighter m-4 p-4">
