@@ -1,7 +1,12 @@
 "use client";
 
-import { useState, useEffect, use, ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useEffect, ReactNode } from "react";
+import {
+  ReadonlyURLSearchParams,
+  useRouter,
+  useSearchParams,
+  usePathname,
+} from "next/navigation";
 import Icons from "@/utils/icons";
 import clsx from "clsx";
 import SongUploadForm from "./SongUploadForm";
@@ -9,19 +14,19 @@ import ArtistUploadForm from "./ArtistUploadForm";
 
 type Tabs = "Song" | "Artist";
 
-interface UploadFormProps {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
-
 export type FormState = "form" | "uploadAudio" | "uploadPhoto" | "recordDB";
 
-export default function UploadForm({ searchParams }: UploadFormProps) {
-  const params = use(searchParams);
-  if (params.upload_form !== "true") return null;
-  return <UploadDialog />;
+export default function UploadForm() {
+  const currentParams = useSearchParams();
+  if (currentParams.get("upload_form") !== "true") return null;
+  return <UploadDialog currentParams={currentParams} />;
 }
 
-function UploadDialog() {
+function UploadDialog({
+  currentParams,
+}: {
+  currentParams: ReadonlyURLSearchParams;
+}) {
   const [currentTab, setCurentTab] = useState<Tabs>("Song");
   const [shouldShow, setShouldShow] = useState(false);
   const [toast, setToast] = useState("");
@@ -29,7 +34,7 @@ function UploadDialog() {
   const [uploadProgress, setUploadProgress] = useState(0);
 
   const router = useRouter();
-  const currentParams = useSearchParams();
+  const currentPath = usePathname();
 
   useEffect(() => {
     setTimeout(() => setShouldShow(true), 100);
@@ -72,7 +77,10 @@ function UploadDialog() {
     const queryString = newParams.toString();
 
     setTimeout(
-      () => router.replace(queryString ? `/?${queryString}` : "/"),
+      () =>
+        router.replace(
+          queryString ? currentPath + "?" + queryString : currentPath,
+        ),
       200,
     );
   }

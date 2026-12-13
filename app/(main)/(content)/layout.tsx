@@ -7,6 +7,8 @@ import SongDetails from "../_components/SongDetails";
 import { ReactNode } from "react";
 import MusicPlayer from "../_components/MusicPlayer";
 import UserLibrary from "../_components/UserLibrary";
+import { Suspense } from "react";
+import UploadForm from "../_components/UploadForm";
 
 interface MainRootProps {
   children: ReactNode;
@@ -32,6 +34,9 @@ export default async function MainRoot({ children }: MainRootProps) {
         <SongDetails />
       </main>
       <MusicPlayer />
+      <Suspense fallback={null}>
+        <UploadForm />
+      </Suspense>
     </div>
   );
 }

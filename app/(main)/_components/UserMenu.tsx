@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState, useRef } from "react";
 import { signOut } from "next-auth/react";
 import { User } from "next-auth";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import useOutsideAlerter from "@/hooks/useOutsideAlerter";
 
 interface UserMenuProps {
@@ -19,6 +19,7 @@ export default function UserMenu({ user }: UserMenuProps) {
   const dropDownRef = useRef<HTMLDivElement | null>(null);
 
   const currentParams = useSearchParams();
+  const currentPath = usePathname();
 
   useOutsideAlerter(dropDownRef, () => setShowDropDown(false));
 
@@ -31,7 +32,7 @@ export default function UserMenu({ user }: UserMenuProps) {
     const newParams = new URLSearchParams(currentParams.toString());
     newParams.set("upload_form", "true");
     const queryString = newParams.toString();
-    router.replace(`/?${queryString}`);
+    router.replace(queryString ? currentPath + "?" + queryString : currentPath);
   }
 
   return (

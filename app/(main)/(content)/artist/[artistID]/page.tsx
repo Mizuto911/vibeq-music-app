@@ -7,16 +7,13 @@ import Icons from "@/utils/icons";
 import Link from "next/link";
 import clsx from "clsx";
 import ArtistPageHeader from "@/app/(main)/_components/ArtistPageHeader";
+import ArtistReleasesNav from "@/app/(main)/_components/ArtistReleasesNav";
 
 interface ArtistPageProps {
   params: Promise<{ artistID?: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export default async function ArtistPage({
-  params,
-  searchParams,
-}: ArtistPageProps) {
+export default async function ArtistPage({ params }: ArtistPageProps) {
   "use cache";
   cacheLife("days");
 
@@ -60,99 +57,37 @@ export default async function ArtistPage({
       </div>
       <div className="mt-5">
         <h2 className="text-2xl font-bold px-6 py-4">Releases</h2>
-        <Suspense fallback={null}>
-          <NavMenu searchParams={searchParams} artistID={artist.id} />
-        </Suspense>
+        <ArtistReleasesNav />
         <div className="mx-6 flex items-center gap-8">
           <SongItem
-            key="34ae8eec-564a-4b5f-88b3-479155290eb4"
+            id="34ae8eec-564a-4b5f-88b3-479155290eb4"
             coverSrc="https://br-billowing-rice-b3586edm.storage.c-4.ap-southeast-1.aws.neon.tech/song-covers/ece35847-5fec-4210-85f0-f82c66b6d29e.jpg"
             name="Resting Power"
             artist="Calliope Mori"
-            getSongQuery={() => {
-              const nextParams = new URLSearchParams();
-              for (const [key, value] of Object.entries(params)) {
-                if (key === "song" || value === undefined) continue;
-                for (const item of Array.isArray(value) ? value : [value]) {
-                  nextParams.append(key, item);
-                }
-              }
-              nextParams.set("song", "34ae8eec-564a-4b5f-88b3-479155290eb4");
-              const queryString = nextParams.toString();
-              return `/?${queryString}`;
-            }}
           />
           <SongItem
-            key="34ae8eec-564a-4b5f-88b3-479155290eb4"
+            id="34ae8eec-564a-4b5f-88b3-479155290eb4"
             coverSrc="https://br-billowing-rice-b3586edm.storage.c-4.ap-southeast-1.aws.neon.tech/song-covers/ece35847-5fec-4210-85f0-f82c66b6d29e.jpg"
             name="Resting Power"
             artist="Calliope Mori"
-            getSongQuery={() => {
-              const nextParams = new URLSearchParams();
-              for (const [key, value] of Object.entries(params)) {
-                if (key === "song" || value === undefined) continue;
-                for (const item of Array.isArray(value) ? value : [value]) {
-                  nextParams.append(key, item);
-                }
-              }
-              nextParams.set("song", "34ae8eec-564a-4b5f-88b3-479155290eb4");
-              const queryString = nextParams.toString();
-              return `/?${queryString}`;
-            }}
           />
           <SongItem
-            key="34ae8eec-564a-4b5f-88b3-479155290eb4"
+            id="34ae8eec-564a-4b5f-88b3-479155290eb4"
             coverSrc="https://br-billowing-rice-b3586edm.storage.c-4.ap-southeast-1.aws.neon.tech/song-covers/ece35847-5fec-4210-85f0-f82c66b6d29e.jpg"
             name="Resting Power"
             artist="Calliope Mori"
-            getSongQuery={() => {
-              const nextParams = new URLSearchParams();
-              for (const [key, value] of Object.entries(params)) {
-                if (key === "song" || value === undefined) continue;
-                for (const item of Array.isArray(value) ? value : [value]) {
-                  nextParams.append(key, item);
-                }
-              }
-              nextParams.set("song", "34ae8eec-564a-4b5f-88b3-479155290eb4");
-              const queryString = nextParams.toString();
-              return `/?${queryString}`;
-            }}
           />
           <SongItem
-            key="34ae8eec-564a-4b5f-88b3-479155290eb4"
+            id="34ae8eec-564a-4b5f-88b3-479155290eb4"
             coverSrc="https://br-billowing-rice-b3586edm.storage.c-4.ap-southeast-1.aws.neon.tech/song-covers/ece35847-5fec-4210-85f0-f82c66b6d29e.jpg"
             name="Resting Power"
             artist="Calliope Mori"
-            getSongQuery={() => {
-              const nextParams = new URLSearchParams();
-              for (const [key, value] of Object.entries(params)) {
-                if (key === "song" || value === undefined) continue;
-                for (const item of Array.isArray(value) ? value : [value]) {
-                  nextParams.append(key, item);
-                }
-              }
-              nextParams.set("song", "34ae8eec-564a-4b5f-88b3-479155290eb4");
-              const queryString = nextParams.toString();
-              return `/?${queryString}`;
-            }}
           />
           <SongItem
-            key="34ae8eec-564a-4b5f-88b3-479155290eb4"
+            id="34ae8eec-564a-4b5f-88b3-479155290eb4"
             coverSrc="https://br-billowing-rice-b3586edm.storage.c-4.ap-southeast-1.aws.neon.tech/song-covers/ece35847-5fec-4210-85f0-f82c66b6d29e.jpg"
             name="Resting Power"
             artist="Calliope Mori"
-            getSongQuery={() => {
-              const nextParams = new URLSearchParams();
-              for (const [key, value] of Object.entries(params)) {
-                if (key === "song" || value === undefined) continue;
-                for (const item of Array.isArray(value) ? value : [value]) {
-                  nextParams.append(key, item);
-                }
-              }
-              nextParams.set("song", "34ae8eec-564a-4b5f-88b3-479155290eb4");
-              const queryString = nextParams.toString();
-              return `/?${queryString}`;
-            }}
           />
         </div>
       </div>
@@ -164,56 +99,5 @@ export default async function ArtistPage({
         </div>
       </div>
     </section>
-  );
-}
-
-async function NavMenu({
-  artistID,
-  searchParams,
-}: {
-  artistID: number;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const params = await searchParams;
-  const query = params.singles;
-
-  function hrefFor(nextQuery?: string) {
-    const nextParams = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (key === "singles" || value === undefined) continue;
-      for (const item of Array.isArray(value) ? value : [value]) {
-        nextParams.append(key, item);
-      }
-    }
-    if (nextQuery !== undefined) nextParams.set("singles", nextQuery);
-    const queryString = nextParams.toString();
-    return queryString ? `${artistID}/?${queryString}` : `${artistID}/`;
-  }
-
-  return (
-    <nav className="flex gap-2 text-sm text-center pb-4 mx-6">
-      <Link
-        href={hrefFor()}
-        className={clsx(
-          "rounded-full py-2 px-4 min-w-15 transition-all hover:scale-105 active:scale-95 shadow-xl",
-          query === undefined || query === "false"
-            ? "bg-accent text-background font-bold"
-            : "bg-background-lighter text-foreground",
-        )}
-      >
-        Albums
-      </Link>
-      <Link
-        href={hrefFor("true")}
-        className={clsx(
-          "rounded-full py-2 px-4 min-w-15 transition-all hover:scale-105 active:scale-95 shadow-xl",
-          query === "true"
-            ? "bg-accent text-background font-bold"
-            : "bg-background-lighter text-foreground",
-        )}
-      >
-        Singles
-      </Link>
-    </nav>
   );
 }
