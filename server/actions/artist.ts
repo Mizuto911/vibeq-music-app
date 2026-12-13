@@ -15,6 +15,13 @@ export async function getArtists() {
   return { success: true, data: artists };
 }
 
+export async function getArtist(id: string) {
+  const [artist] = await db`SELECT * FROM artists WHERE id = ${id}`;
+  if (!artist)
+    return { success: false, error: `Artist with ID ${id} does not exist.` };
+  return { success: true, data: artist };
+}
+
 export async function requestProfileUploadUrl(extType: string) {
   const profileID = crypto.randomUUID();
   const { url, method } = await profileFiles.signedUploadUrl(
