@@ -1,6 +1,6 @@
 "use server";
 
-import db from "@/db/database";
+import db from "@/db/authDatabase";
 import { hashPassword, isPasswordMatch } from "@/utils/pwHash";
 import { NeonDbError } from "@neondatabase/serverless";
 import { User, AuthError } from "next-auth";

@@ -24,7 +24,9 @@ declare module "@auth/core/jwt" {
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth(() => {
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL ?? "" });
+  const pool = new Pool({
+    connectionString: process.env.AUTH_DATABASE_URL ?? "",
+  });
   return {
     adapter: NeonAdapter(pool),
     session: { strategy: "jwt" },
