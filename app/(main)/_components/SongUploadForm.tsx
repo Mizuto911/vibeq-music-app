@@ -110,7 +110,9 @@ export default function SongUploadForm({
     onStateChange("uploadAudio");
     const audioExtension = audioFile.file.name.split(".").pop();
     if (!audioExtension) throw Error("File does not have an extension.");
-    const { url, songID } = await requestSongUploadURL(audioExtension);
+    const songURL = await requestSongUploadURL(audioExtension);
+    if (!songURL.success) throw Error(songURL.error);
+    const { url, songID } = songURL.data;
 
     try {
       await axios.put(url, audioFile.file, {
@@ -137,7 +139,9 @@ export default function SongUploadForm({
       onStateChange("uploadPhoto");
       const imageExtension = imageFile.name.split(".").pop();
       if (!imageExtension) throw Error("File does not have an extension.");
-      const { url, coverID } = await requestCoverUploadURL(imageExtension);
+      const coverURL = await requestCoverUploadURL(imageExtension);
+      if (!coverURL.success) throw Error(coverURL.error);
+      const { url, coverID } = coverURL.data;
 
       try {
         await axios.put(url, imageFile, {

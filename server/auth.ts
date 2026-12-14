@@ -4,7 +4,7 @@ import Facebook from "next-auth/providers/facebook";
 import { getUserFromEmailPassword } from "./actions/auth";
 import NextAuth from "next-auth";
 import NeonAdapter from "@auth/neon-adapter";
-import db from "@/db/database";
+import db from "@/db/authDatabase";
 import type { DefaultSession } from "next-auth";
 import { Pool } from "@neondatabase/serverless";
 

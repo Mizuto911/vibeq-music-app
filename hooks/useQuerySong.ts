@@ -10,14 +10,23 @@ export default function useQuerySong(
     async function getCurrentSong() {
       if (!query) return;
       const response = await getSong(query);
-      if (!response.success) console.log(response.error);
+      if (!response.success) {
+        console.log(response.error);
+        return;
+      }
       const data = response.data as Song;
       const url = await requestSongURL(`${data.id}.${data.extType}`);
+
+      if (!url.success) {
+        console.log(url.error);
+        return;
+      }
+
       callback({
         title: data.title,
         artistName: data.artist_name,
         coverUrl: data.cover_url,
-        url,
+        url: url.data,
       });
     }
     getCurrentSong();

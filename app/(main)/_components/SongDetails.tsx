@@ -77,8 +77,8 @@ function SongDetailsSection({
       setIsLoading(true);
       const response = await getSongDetails(song);
       setIsLoading(false);
-      if (!response.success || !response.data) {
-        console.log(response.error);
+      if (!response.success) {
+        console.error(response.error);
         return;
       }
       setSongDetails(response.data);
