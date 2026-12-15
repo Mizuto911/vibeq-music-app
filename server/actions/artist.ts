@@ -1,10 +1,11 @@
 "use server";
 
 import db from "@/db/database";
+import { claimedQuery } from "@/db/utils";
+import withAny from "../middleware/withAny";
+import withAdmin from "../middleware/withAdmin";
+import { artistInput, createArtistInput, profileURLInput } from "../schema";
 import { profileFiles } from "../storage";
-import Payload from "@/utils/payloadType";
-import { ProfileURL } from "@/utils/presignedURLType";
-import getCurrentUser from "@/utils/auth";
 
 export type Artist = {
   id: number;
@@ -13,70 +14,50 @@ export type Artist = {
   name: string;
 };
 
-export async function getArtists(): Promise<Payload<Artist[]>> {
+export const getArtists = withAny(async () => {
   const artists = (await db`SELECT * FROM artists`) as Artist[];
   return { success: true, data: artists };
-}
+});
 
-export async function getArtist(id: string): Promise<Payload<Artist>> {
+export const getArtist = withAny(async (input) => {
   const artist = (
-    await db`SELECT * FROM artists WHERE id = ${id}`
+    await db`SELECT * FROM artists WHERE id = ${input.id}`
   )[0] as Artist;
   if (!artist)
-    return { success: false, error: `Artist with ID ${id} does not exist.` };
-  return { success: true, data: artist };
-}
-
-export async function requestProfileUploadUrl(
-  extType: string,
-): Promise<Payload<ProfileURL>> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-  if (user.userType !== "admin")
     return {
       success: false,
-      error: "Does not have permission to request upload url.",
+      error: `Artist with ID ${input.id} does not exist.`,
     };
+  return { success: true, data: artist };
+}, artistInput);
+
+export const requestProfileUploadUrl = withAdmin(async (input) => {
   const profileID = crypto.randomUUID();
   const { url, method } = await profileFiles.signedUploadUrl(
-    `${profileID}.${extType}`,
+    `${profileID}.${input.extType}`,
     {
       contentType: `image/*`,
       expiresIn: 300,
     },
   );
   return { success: true, data: { url, method, profileID } };
-}
+}, profileURLInput);
 
-export async function createArtist(
-  formData: FormData,
-): Promise<Payload<Artist>> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-  if (user.userType !== "admin")
-    return {
-      success: false,
-      error: "Does not have permission to create artist profile.",
-    };
-
-  const name = formData.get("name");
-  const description = formData.get("description");
-  const profileID = formData.get("profile_id");
-
-  const profileUrl = profileID
-    ? `${process.env.AWS_ENDPOINT_URL_S3}/profile-photos/${profileID}`
+export const createArtist = withAdmin(async (input, user) => {
+  const profileUrl = input.profile_id
+    ? `${process.env.AWS_ENDPOINT_URL_S3}/profile-photos/${input.profile_id}`
     : null;
 
-  try {
-    const newArtist = (
-      await db`
-      INSERT INTO artists (name, description, profile_url)
-      VALUES (${name}, ${description}, ${profileUrl})
-      RETURNING *
-    `
-    )[0] as Artist;
-    return { success: true, data: newArtist };
-  } catch (e) {
-    return { success: false, error: String(e) };
-  }
-}
+  const newArtist = (
+    await claimedQuery(
+      db`
+    INSERT INTO artists (name, description, profile_url)
+    VALUES (${input.name}, ${input.description}, ${profileUrl})
+    RETURNING *
+  `,
+      user,
+    )
+  )[0] as Artist;
+
+  return { success: true, data: newArtist };
+}, createArtistInput);
