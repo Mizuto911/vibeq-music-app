@@ -32,20 +32,19 @@ export default function ArtistUploadForm({
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    const formData = new FormData();
     if (!name) {
       onNotif("❗ Please provide the artist name.");
       return;
     }
     onNotif("");
-    formData.append("name", name);
+    //formData.append("name", name);
 
+    let imageID: string | undefined;
     if (imageFile) {
       onStateChange("uploadPhoto");
       const extension = imageFile.name.split(".").pop();
       if (!extension) throw Error("File does not have an extension.");
-      const uploadUrl = await requestProfileUploadUrl(extension);
+      const uploadUrl = await requestProfileUploadUrl({ extType: extension });
       if (!uploadUrl.success) {
         console.error(uploadUrl.error);
         return;
@@ -65,7 +64,8 @@ export default function ArtistUploadForm({
           },
         });
         onProgressUpdate(0);
-        formData.append("profile_id", `${profileID}.${extension}`);
+        //formData.append("profile_id", `${profileID}.${extension}`);
+        imageID = `${profileID}.${extension}`;
       } catch (e) {
         onStateChange("form");
         onNotif(`Something went wrong. ${String(e)}`);
@@ -74,8 +74,12 @@ export default function ArtistUploadForm({
     }
 
     onStateChange("recordDB");
-    if (description) formData.append("description", description);
-    const response = await createArtist(formData);
+    //if (description) formData.append("description", description);
+    const response = await createArtist({
+      name,
+      ...(description ? { description } : {}),
+      ...(imageID ? { profile_id: imageID } : {}),
+    });
 
     if (!response.success) {
       onStateChange("form");

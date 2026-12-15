@@ -22,7 +22,7 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
     // Error State
     return;
   }
-  const artistData = await getArtist(artistID);
+  const artistData = await getArtist({ id: Number(artistID) });
   if (!artistData.success) {
     // Error State
     return;
