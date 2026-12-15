@@ -18,8 +18,29 @@ export default function SignUpForm() {
     if (isLoading) return;
     const formData = new FormData(e.target);
 
+    const name = formData.get("name")?.toString().trim();
+    const email = formData.get("email")?.toString().trim();
+    const password = formData.get("password")?.toString();
+
+    if (!name) {
+      displayError("Username is required.");
+      return;
+    }
+    if (!email) {
+      displayError("Email is required.");
+      return;
+    }
+    if (!password) {
+      displayError("Password is required.");
+      return;
+    }
+
     setIsLoading(true);
-    const response = await createUser(formData);
+    const response = await createUser({
+      name,
+      email,
+      password,
+    });
     setIsLoading(false);
 
     if (response.success) {

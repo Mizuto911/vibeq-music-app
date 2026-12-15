@@ -18,21 +18,24 @@ export default function SignInForm() {
     if (isLoading) return;
     const formData = new FormData(e.target);
 
-    if (!formData.has("email") || !formData.get("password")) {
+    const email = formData.get("email")?.toString().trim();
+    const password = formData.get("password")?.toString();
+
+    if (!email || !password) {
       displayError("Fill up all required fields.");
       return;
     }
 
     setIsLoading(true);
-    const response = await SignInCredentials(formData);
+    const response = await SignInCredentials({ email, password });
     setIsLoading(false);
 
     if (response.success) {
-      router.replace(`/?login-message=${response.message}`);
+      router.replace(`/?login-message=${response.data.message}`);
       return;
     }
 
-    displayError(response.message);
+    displayError(response.error);
   }
 
   function displayError(message: string) {

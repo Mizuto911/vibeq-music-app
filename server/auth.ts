@@ -37,12 +37,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth(() => {
           password: {},
         },
         authorize: async (credentials) => {
-          const response = await getUserFromEmailPassword(
-            credentials.email as string,
-            credentials.password as string,
-          );
+          const response = await getUserFromEmailPassword({
+            email: credentials.email as string,
+            password: credentials.password as string,
+          });
           if (response.success) {
-            return response.user;
+            return response.data;
           }
           return null;
         },
