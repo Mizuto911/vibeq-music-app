@@ -9,13 +9,13 @@ export default function useQuerySong(
   useEffect(() => {
     async function getCurrentSong() {
       if (!query) return;
-      const response = await getSong(query);
+      const response = await getSong({ id: query });
       if (!response.success) {
         console.log(response.error);
         return;
       }
       const data = response.data as Song;
-      const url = await requestSongURL(`${data.id}.${data.extType}`);
+      const url = await requestSongURL({ key: `${data.id}.${data.extType}` });
 
       if (!url.success) {
         console.log(url.error);

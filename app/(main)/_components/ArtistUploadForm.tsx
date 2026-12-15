@@ -45,7 +45,12 @@ export default function ArtistUploadForm({
       onStateChange("uploadPhoto");
       const extension = imageFile.name.split(".").pop();
       if (!extension) throw Error("File does not have an extension.");
-      const { url, profileID } = await requestProfileUploadUrl(extension);
+      const uploadUrl = await requestProfileUploadUrl(extension);
+      if (!uploadUrl.success) {
+        console.error(uploadUrl.error);
+        return;
+      }
+      const { url, profileID } = uploadUrl.data;
 
       try {
         await axios.put(url, imageFile, {

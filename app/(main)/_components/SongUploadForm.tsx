@@ -88,8 +88,6 @@ export default function SongUploadForm({
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const formData = new FormData();
-
     if (!title) {
       onNotif("❗ Please provide the song title.");
       return;
@@ -104,13 +102,11 @@ export default function SongUploadForm({
     }
 
     onNotif("");
-    formData.append("title", title);
-    formData.append("artist_id", artistID);
 
     onStateChange("uploadAudio");
     const audioExtension = audioFile.file.name.split(".").pop();
     if (!audioExtension) throw Error("File does not have an extension.");
-    const songURL = await requestSongUploadURL(audioExtension);
+    const songURL = await requestSongUploadURL({ extType: audioExtension });
     if (!songURL.success) throw Error(songURL.error);
     const { url, songID } = songURL.data;
 
@@ -127,21 +123,20 @@ export default function SongUploadForm({
         },
       });
       onProgressUpdate(0);
-      formData.append("id", songID);
-      formData.append("extension", audioExtension);
     } catch (e) {
       onStateChange("form");
       onNotif(`Something went wrong. ${String(e)}`);
       return;
     }
 
+    let coverID: string | undefined;
     if (imageFile) {
       onStateChange("uploadPhoto");
       const imageExtension = imageFile.name.split(".").pop();
       if (!imageExtension) throw Error("File does not have an extension.");
-      const coverURL = await requestCoverUploadURL(imageExtension);
+      const coverURL = await requestCoverUploadURL({ extType: imageExtension });
       if (!coverURL.success) throw Error(coverURL.error);
-      const { url, coverID } = coverURL.data;
+      const { url, coverID: uploadedCoverID } = coverURL.data;
 
       try {
         await axios.put(url, imageFile, {
@@ -156,7 +151,7 @@ export default function SongUploadForm({
           },
         });
         onProgressUpdate(0);
-        formData.append("cover_id", `${coverID}.${imageExtension}`);
+        coverID = `${uploadedCoverID}.${imageExtension}`;
       } catch (e) {
         onStateChange("form");
         onNotif(`Something went wrong. ${String(e)}`);
@@ -165,7 +160,13 @@ export default function SongUploadForm({
     }
 
     onStateChange("recordDB");
-    const response = await createSong(formData);
+    const response = await createSong({
+      id: songID,
+      title,
+      artist_id: Number(artistID),
+      extension: audioExtension,
+      ...(coverID ? { cover_id: coverID } : {}),
+    });
 
     if (!response.success) {
       onStateChange("form");
