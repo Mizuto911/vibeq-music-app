@@ -1,5 +1,16 @@
 import * as z from "zod";
 
+export const createUserInput = z.object({
+  name: z.string().max(255),
+  email: z.email(),
+  password: z.string(),
+});
+
+export const emailPasswordUserInput = z.object({
+  email: z.email(),
+  password: z.string(),
+});
+
 export const artistInput = z.object({
   id: z.int(),
 });
