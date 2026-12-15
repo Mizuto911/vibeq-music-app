@@ -1,16 +1,32 @@
 "use server";
 
 import db from "@/db/database";
+import { claimedQuery } from "@/db/utils";
 import { songFiles, songCoverFiles } from "../storage";
-import getCurrentUser from "@/utils/auth";
-import Payload from "@/utils/payloadType";
-import { SongURL, CoverURL } from "@/utils/presignedURLType";
+import withAny from "../middleware/withAny";
+import withUser from "../middleware/withUser";
+import withAdmin from "../middleware/withAdmin";
+import {
+  coverURLInput,
+  createSongInput,
+  requestSongInput,
+  songInput,
+  songURLInput,
+} from "../schema";
 
 export type Song = {
   id: string;
   cover_url?: string;
   title: string;
   artist_name: string;
+  extType: string;
+};
+
+export type SongRow = {
+  id: string;
+  title: string;
+  artist_id: number;
+  cover_url: string | null;
   extType: string;
 };
 
@@ -22,47 +38,37 @@ export type SongDetails = {
   artist_description: string;
 };
 
-export async function getSongs(): Promise<Payload<Song[]>> {
+export const getSongs = withAny(async () => {
   const songs =
     (await db`SELECT songs.id, cover_url, title, name AS artist_name, ext_type as "extType" FROM songs LEFT JOIN artists on songs.artist_id = artists.id`) as Song[];
   return { success: true, data: songs };
-}
+});
 
-export async function getSong(id: string): Promise<Payload<Song>> {
+export const getSong = withAny(async (input) => {
   const song = (
-    await db`SELECT songs.id, cover_url, title, name AS artist_name, ext_type as "extType" FROM songs LEFT JOIN artists on songs.artist_id = artists.id WHERE songs.id = ${id}`
+    await db`SELECT songs.id, cover_url, title, name AS artist_name, ext_type as "extType" FROM songs LEFT JOIN artists on songs.artist_id = artists.id WHERE songs.id = ${input.id}`
   )[0] as Song;
   if (!song)
-    return { success: false, error: `Song with ID ${id} does not exist.` };
+    return {
+      success: false,
+      error: `Song with ID ${input.id} does not exist.`,
+    };
   return { success: true, data: song };
-}
+}, songInput);
 
-export async function getSongDetails(
-  id: string,
-): Promise<Payload<SongDetails>> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Not authenticated" };
+export const getSongDetails = withUser(async (input) => {
+  const { id } = input;
   const [song] =
     await db`SELECT cover_url, title, name AS artist_name, profile_url, description AS artist_description FROM songs LEFT JOIN artists on songs.artist_id = artists.id WHERE songs.id = ${id}`;
   if (!song)
     return { success: false, error: `Song with ID ${id} does not exist.` };
   return { success: true, data: song as SongDetails };
-}
+}, songInput);
 
-export async function requestSongUploadURL(
-  extType: string,
-): Promise<Payload<SongURL>> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-  if (user.userType !== "admin")
-    return {
-      success: false,
-      error: "Does not have permission to request upload url.",
-    };
-
+export const requestSongUploadURL = withAdmin(async (input) => {
   const songID = crypto.randomUUID();
   const { url, method } = await songFiles.signedUploadUrl(
-    `${songID}.${extType}`,
+    `${songID}.${input.extType}`,
     {
       contentType: `audio/*`,
       expiresIn: 300,
@@ -70,22 +76,12 @@ export async function requestSongUploadURL(
   );
 
   return { success: true, data: { url, method, songID } };
-}
+}, songURLInput);
 
-export async function requestCoverUploadURL(
-  extType: string,
-): Promise<Payload<CoverURL>> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-  if (user.userType !== "admin")
-    return {
-      success: false,
-      error: "Does not have permission to request upload url.",
-    };
-
+export const requestCoverUploadURL = withAdmin(async (input) => {
   const coverID = crypto.randomUUID();
   const { url, method } = await songCoverFiles.signedUploadUrl(
-    `${coverID}.${extType}`,
+    `${coverID}.${input.extType}`,
     {
       contentType: "audio/*",
       expiresIn: 300,
@@ -93,44 +89,26 @@ export async function requestCoverUploadURL(
   );
 
   return { success: true, data: { url, method, coverID } };
-}
+}, coverURLInput);
 
-export async function createSong(formData: FormData): Promise<Payload<Song>> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-  if (user.userType !== "admin")
-    return {
-      success: false,
-      error: "Does not have permission to create song data",
-    };
-
-  const title = formData.get("title");
-  const artistID = formData.get("artist_id");
-  const songID = formData.get("id");
-  const extension = formData.get("extension");
-  const coverID = formData.get("cover_id");
-
-  const coverURL = coverID
-    ? `${process.env.AWS_ENDPOINT_URL_S3}/song-covers/${coverID}`
+export const createSong = withAdmin(async (input, user) => {
+  const coverURL = input.cover_id
+    ? `${process.env.AWS_ENDPOINT_URL_S3}/song-covers/${input.cover_id}`
     : null;
-
-  try {
-    const newSong = (
-      await db`
+  const newSong = (
+    await claimedQuery(
+      db`
       INSERT INTO songs (id, title, artist_id, cover_url, ext_type)
-      VALUES (${songID}, ${title}, ${artistID}, ${coverURL}, ${extension})
+      VALUES (${input.id}, ${input.title}, ${input.artist_id}, ${coverURL}, ${input.extension})
       RETURNING *
-    `
-    )[0] as Song;
-    return { success: true, data: newSong };
-  } catch (e) {
-    return { success: false, error: String(e) };
-  }
-}
+    `,
+      user,
+    )
+  )[0] as SongRow;
+  return { success: true, data: newSong };
+}, createSongInput);
 
-export async function requestSongURL(key: string): Promise<Payload<string>> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-  const url = await songFiles.url(key, { expiresIn: 500 });
+export const requestSongURL = withUser(async (input) => {
+  const url = await songFiles.url(input.key, { expiresIn: 500 });
   return { success: true, data: url };
-}
+}, requestSongInput);
