@@ -5,31 +5,26 @@ import { User } from "next-auth";
 import { NeonDbError } from "@neondatabase/serverless";
 import { AuthError } from "next-auth";
 
-type AdminUser =
-  | ({
-      id: string;
-    } & User)
-  | null;
+type AdminUser = {
+  id: string;
+} & User;
 
 export default function withAdmin<TOutput>(
-  controller: (user?: AdminUser) => Promise<Payload<TOutput>>,
+  controller: (user: AdminUser) => Promise<Payload<TOutput>>,
 ): () => Promise<Payload<TOutput>>;
 
 export default function withAdmin<TSchema extends z.ZodType, TOutput>(
   controller: (
     input: z.infer<TSchema>,
-    user?: AdminUser,
+    user: AdminUser,
   ) => Promise<Payload<TOutput>>,
   schema: TSchema,
 ): (rawInput: z.input<TSchema>) => Promise<Payload<TOutput>>;
 
 export default function withAdmin<TSchema extends z.ZodType, TOutput>(
   controller:
-    | ((user?: AdminUser) => Promise<Payload<TOutput>>)
-    | ((
-        input: z.infer<TSchema>,
-        user?: AdminUser,
-      ) => Promise<Payload<TOutput>>),
+    | ((user: AdminUser) => Promise<Payload<TOutput>>)
+    | ((input: z.infer<TSchema>, user: AdminUser) => Promise<Payload<TOutput>>),
   schema?: TSchema,
 ): (rawInput: z.input<TSchema>) => Promise<Payload<TOutput>> {
   return async (rawInput?: z.input<TSchema>) => {
@@ -46,12 +41,12 @@ export default function withAdmin<TSchema extends z.ZodType, TOutput>(
         const parsedInput = schema.parse(rawInput);
         const inputController = controller as (
           input: z.infer<TSchema>,
-          user?: AdminUser,
+          user: AdminUser,
         ) => Promise<Payload<TOutput>>;
         return await inputController(parsedInput, user);
       }
       const noInputController = controller as (
-        user?: AdminUser,
+        user: AdminUser,
       ) => Promise<Payload<TOutput>>;
       return await noInputController(user);
     } catch (e) {
