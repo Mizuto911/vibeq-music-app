@@ -122,6 +122,12 @@ export const updateQueueItem = withUser(async (input, user) => {
     )
   )[0] as QueueItem;
 
+  if (!updateQueue)
+    return {
+      success: false,
+      error: `Queue item with ID ${input.song_id} does not exist.`,
+    };
+
   if (newRank.toString().length > MAX_QUEUE_RANK_LENGTH)
     after(() => rebalanceQueueRanking(user.id));
 
