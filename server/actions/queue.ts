@@ -1,7 +1,7 @@
 "use server";
 
 import db from "@/db/database";
-import rebalancerDb from "@/db/ownerDatabase";
+import rebalancerDb from "@/db/rebalancerDatabase";
 import { after } from "next/server";
 import { claimedQuery } from "@/db/utils";
 import withUser from "../middleware/withUser";
