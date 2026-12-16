@@ -66,3 +66,22 @@ export const updateQueueItemInput = z
 export const deleteQueueItemInput = z.object({
   song_id: z.uuidv4(),
 });
+
+export const getPlaylistInput = z.object({
+  id: z.int(),
+});
+
+export const deletePlaylistInput = getPlaylistInput;
+
+export const createPlaylistInput = z.object({
+  name: z.string().max(100),
+  visibility: z.enum(["public", "private", "unlisted"]),
+});
+
+export const updatePlaylistInput = z.object({
+  id: z.int(),
+  data: z.object({
+    name: z.string().max(100).optional(),
+    visibility: z.enum(["public", "private", "unlisted"]).optional(),
+  }),
+});
