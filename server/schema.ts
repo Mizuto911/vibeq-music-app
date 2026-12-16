@@ -48,3 +48,21 @@ export const createSongInput = z.object({
   artist_id: z.int(),
   extension: z.string().max(10),
 });
+
+export const createQueueItemInput = z.object({
+  song_id: z.uuidv4(),
+});
+
+export const updateQueueItemInput = z
+  .object({
+    song_id: z.uuidv4(),
+    prev_song_id: z.string().or(z.null()),
+    next_song_id: z.string().or(z.null()),
+  })
+  .refine((data) => Boolean(data.prev_song_id || data.next_song_id), {
+    message: "Provide at least one between prev_song_id and next_song_id",
+  });
+
+export const deleteQueueItemInput = z.object({
+  song_id: z.uuidv4(),
+});
