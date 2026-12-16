@@ -135,6 +135,14 @@ export const deleteQueueItem = withUser(async (input, user) => {
       user,
     )
   )[0] as QueueItem;
+
+  if (!deleteQueue) {
+    return {
+      success: false,
+      error: `Queue item with ID ${input.song_id} does not exist.`,
+    };
+  }
+
   return { success: true, data: deleteQueue };
 }, deleteQueueItemInput);
 
