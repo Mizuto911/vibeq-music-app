@@ -61,7 +61,16 @@ export const updateQueueItemInput = z
   })
   .refine((data) => Boolean(data.prev_song_id || data.next_song_id), {
     message: "Provide at least one between prev_song_id and next_song_id",
-  });
+  })
+  .refine(
+    (data) =>
+      (data.prev_song_id && data.prev_song_id === data.next_song_id) ||
+      data.prev_song_id === data.song_id ||
+      data.next_song_id === data.song_id,
+    {
+      message: "Invalid neighbor song IDs",
+    },
+  );
 
 export const deleteQueueItemInput = z.object({
   song_id: z.uuidv4(),
@@ -84,4 +93,34 @@ export const updatePlaylistInput = z.object({
     name: z.string().max(100).optional(),
     visibility: z.enum(["public", "private", "unlisted"]).optional(),
   }),
+});
+
+export const createPlaylistSongInput = z.object({
+  playlist_id: z.int(),
+  song_id: z.uuidv4(),
+});
+
+export const updatePlaylistSongInput = z
+  .object({
+    playlist_id: z.int(),
+    song_id: z.uuidv4(),
+    prev_song_id: z.string().or(z.null()),
+    next_song_id: z.string().or(z.null()),
+  })
+  .refine((data) => Boolean(data.prev_song_id || data.next_song_id), {
+    message: "Provide at least one between prev_song_id and next_song_id",
+  })
+  .refine(
+    (data) =>
+      (data.prev_song_id && data.prev_song_id === data.next_song_id) ||
+      data.prev_song_id === data.song_id ||
+      data.next_song_id === data.song_id,
+    {
+      message: "Invalid neighbor song IDs",
+    },
+  );
+
+export const deletePlaylistSongInput = z.object({
+  playlist_id: z.int(),
+  song_id: z.uuidv4(),
 });
