@@ -5,6 +5,7 @@ import rebalancerDb from "@/db/rebalancerDatabase";
 import { after } from "next/server";
 import { claimedQuery } from "@/db/utils";
 import withUser from "../middleware/withUser";
+import { Song } from "./song";
 import {
   createQueueItemInput,
   deleteQueueItemInput,
@@ -20,15 +21,14 @@ export type QueueItem = {
 export type DatabaseQueueItem = QueueItem & { rank: string };
 const MAX_QUEUE_RANK_LENGTH = 65;
 
-export const getQueueItems = withUser(async (user) => {
-  const queueItems = await claimedQuery(
-    db`
-      SELECT user_id, song_id FROM queue WHERE user_id = ${user.id} ORDER BY rank ASC
-    `,
-    user,
+export const getQueueSongs = withUser(async (user) => {
+  const queueSongs = await claimedQuery(
+    db`SELECT s.id, s.title, s.cover_url, a.name AS artist_name, s.ext_type AS "extType"
+    FROM queue AS q LEFT JOIN songs AS s ON q.song_id = s.id LEFT JOIN artists AS a ON s.artist_id = a.id
+    WHERE q.user_id = ${user.id} ORDER BY rank ASC`,
   );
 
-  return { success: true, data: queueItems as QueueItem[] };
+  return { success: true, data: queueSongs as Song[] };
 });
 
 export const createQueueItem = withUser(async (input, user) => {
@@ -52,13 +52,18 @@ export const createQueueItem = withUser(async (input, user) => {
   const newQueue = (
     await claimedQuery(
       db`
-    INSERT INTO queue (user_id, song_id, rank)
-    VALUES (${user.id}, ${input.song_id}, ${newRank.toString()})
-    RETURNING user_id, song_id
+    WITH inserted_queue_item AS (
+      INSERT INTO queue (user_id, song_id, rank)
+      VALUES (${user.id}, ${input.song_id}, ${newRank.toString()})
+      RETURNING song_id
+    )
+    SELECT s.id, s.title, s.cover_url, a.name AS artist_name, s.ext_type AS "extType"
+    FROM inserted_queue_item AS i LEFT JOIN songs AS s ON s.id = i.song_id
+    LEFT JOIN artists AS a ON s.artist_id = a.id
   `,
       user,
     )
-  )[0] as QueueItem;
+  )[0] as Song;
 
   if (newRank.toString().length > MAX_QUEUE_RANK_LENGTH)
     after(() => rebalanceQueueRanking(user.id));
