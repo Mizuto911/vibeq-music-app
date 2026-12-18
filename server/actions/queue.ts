@@ -67,14 +67,6 @@ export const createQueueItem = withUser(async (input, user) => {
 }, createQueueItemInput);
 
 export const updateQueueItem = withUser(async (input, user) => {
-  if (
-    (input.prev_song_id && input.prev_song_id === input.next_song_id) ||
-    input.prev_song_id === input.song_id ||
-    input.next_song_id === input.song_id
-  ) {
-    return { success: false, error: "Invalid neighbor song IDs." };
-  }
-
   const neighborID = [input.prev_song_id, input.next_song_id];
   const neighbors = (await claimedQuery(
     db`SELECT song_id, rank FROM queue WHERE user_id = ${user.id} AND song_id = ANY(${neighborID.filter(Boolean)})`,
