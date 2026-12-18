@@ -18,8 +18,6 @@ import {
 } from "../schema";
 import { after } from "next/server";
 
-// TODO: Playlist Songs endpoint
-
 export type Playlist = {
   owner_name: string;
   owner_id: number;
@@ -40,9 +38,7 @@ export type DatabasePlaylist = {
   visibility: "public" | "private" | "unlisted";
 };
 
-export type DatabasePlaylistSong = {
-  playlist_id: number;
-  song_id: string;
+export type DatabasePlaylistSong = PlaylistSong & {
   rank: string;
 };
 
