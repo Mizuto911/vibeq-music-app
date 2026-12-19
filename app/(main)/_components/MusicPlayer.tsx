@@ -4,61 +4,50 @@ import Image from "next/image";
 import Icons from "@/utils/icons";
 import timeFormatter from "@/utils/timeFormatter";
 import Slider from "./Slider";
-import { ChangeEvent } from "react";
-import useMusicPlayerState from "@/hooks/useMusicPlayerState";
+import { ChangeEvent, useContext } from "react";
 import usePlayShortcut from "@/hooks/usePlayShortcut";
-import useQuerySong from "@/hooks/useQuerySong";
-import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
+import { QueueContext } from "@/context/QueueContext";
+import { useMusicPlayer } from "@/hooks/useMusicPlayer";
 
 export default function MusicPlayer() {
   const {
     audioRef,
-    player,
-    loadSong,
-    setDuration,
-    togglePlaying,
-    setPlaying,
-    updateTime,
-    setLoading,
+    currentSong,
+    currentTime,
+    duration,
+    isPlaying,
+    muted,
+    isLoop,
+    volume,
+    isLoading,
     toggleMute,
+    togglePlaying,
     setVolume,
     toggleLoop,
-  } = useMusicPlayerState();
-  const currentParams = useSearchParams();
-  const songQuery = currentParams.get("song");
-
-  useQuerySong(songQuery, (song) => loadSong(song));
-  usePlayShortcut(() => togglePlaying(), [player.isPlaying]);
+    seek,
+  } = useMusicPlayer();
+  usePlayShortcut(() => togglePlaying(), [isPlaying]);
 
   function handleTimeChange(e: ChangeEvent<HTMLInputElement>) {
-    if (!player.currentSong) return;
+    if (!currentSong) return;
     const time = Number(e.target.value);
-    updateTime(time);
-    if (audioRef.current) audioRef.current.currentTime = time;
-  }
-
-  function handleTimeUpdate() {
-    if (audioRef.current) updateTime(audioRef.current.currentTime);
-  }
-
-  function handleLoadedMetaData() {
-    if (audioRef.current) setDuration(audioRef.current.duration);
+    seek(time);
   }
 
   function handleVolumeChange(e: ChangeEvent<HTMLInputElement>) {
-    if (player.muted) return;
+    if (muted) return;
     setVolume(Number(e.target.value));
   }
 
   return (
     <section className="flex h-30 w-full shrink-0 items-center justify-between p-4">
       <div className="flex gap-4 w-60 items-center">
-        {player.currentSong && (
+        {currentSong && (
           <>
-            {player.currentSong.coverUrl ? (
+            {currentSong.cover_url ? (
               <Image
-                src={player.currentSong.coverUrl}
+                src={currentSong.cover_url}
                 className="w-14 aspect-square rounded-md object-cover"
                 alt="Current Song Cover"
                 width={50}
@@ -70,49 +59,35 @@ export default function MusicPlayer() {
               </div>
             )}
             <div className="flex flex-col justify-center">
-              <h3 className="text-md font-bold">{player.currentSong.title}</h3>
-              <p className="opacity-75 text-xs">
-                {player.currentSong.artistName}
-              </p>
+              <h3 className="text-md font-bold">{currentSong.title}</h3>
+              <p className="opacity-75 text-xs">{currentSong.artist_name}</p>
             </div>
           </>
         )}
       </div>
       <div
         className={clsx(
-          !player.currentSong && "opacity-50",
+          !currentSong && "opacity-50",
           "flex-1 flex gap-3 flex-col justify-center items-center",
         )}
       >
-        <audio
-          src={player.currentSong?.url}
-          ref={audioRef}
-          loop={player.isLoop}
-          onLoadedMetadata={handleLoadedMetaData}
-          onWaiting={() => setLoading(true)}
-          onLoadStart={() => setLoading(true)}
-          onCanPlay={() => setLoading(false)}
-          onPlaying={() => setLoading(false)}
-          onTimeUpdate={handleTimeUpdate}
-          onEnded={() => setPlaying(false)}
-        />
+        <audio src={currentSong?.url} ref={audioRef} loop={isLoop} />
         <div className="flex gap-4 justify-center items-center w-[50%]">
           <button className="transition-transform cursor-pointer hover:scale-105 active:scale-95">
             <Icons.Shuffle className="text-xl" />
           </button>
           <Icons.PreviousMusic className="text-xl" />
           <button
-            disabled={!player.currentSong}
+            disabled={!currentSong}
             onClick={togglePlaying}
             className={clsx(
-              player.currentSong &&
-                "cursor-pointer hover:scale-105 active:scale-95",
+              currentSong && "cursor-pointer hover:scale-105 active:scale-95",
               "p-3 rounded-full bg-foreground transition-transform",
             )}
           >
-            {player.isLoading ? (
+            {isLoading ? (
               <Icons.Loading className="text-xl text-background animate-spin" />
-            ) : player.isPlaying ? (
+            ) : isPlaying ? (
               <Icons.Pause className="text-xl text-background" />
             ) : (
               <Icons.Play className="text-xl text-background" />
@@ -126,22 +101,22 @@ export default function MusicPlayer() {
             <Icons.Loop
               className={clsx(
                 "text-xl",
-                player.isLoop ? "text-accent" : "text-foreground",
+                isLoop ? "text-accent" : "text-foreground",
               )}
             />
           </button>
         </div>
         <div className="w-full flex justify-center items-center gap-2 text-sm">
-          <p>{timeFormatter(player.currentTime)}</p>
+          <p>{timeFormatter(currentTime)}</p>
           <Slider
             min={0}
-            max={player.duration || 100}
-            disabled={!player.currentSong}
-            value={player.currentSong ? Math.round(player.currentTime) : 0}
+            max={duration || 100}
+            disabled={!currentSong}
+            value={currentSong ? Math.round(currentTime) : 0}
             onChange={handleTimeChange}
             className="w-[50%]"
           />
-          <p>{timeFormatter(player.duration)}</p>
+          <p>{timeFormatter(duration)}</p>
         </div>
       </div>
       <div className="w-60 flex items-center justify-end gap-4">
@@ -150,7 +125,7 @@ export default function MusicPlayer() {
           className="transition-transform cursor-pointer hover:scale-105 active:scale-95"
           onClick={toggleMute}
         >
-          {!player.muted ? (
+          {!muted ? (
             <Icons.VolumeHigh className="text-xl" />
           ) : (
             <Icons.VolumeZero className="text-xl" />
@@ -160,9 +135,9 @@ export default function MusicPlayer() {
           min={0}
           max={1}
           step={0.1}
-          value={player.muted ? 0 : player.volume}
-          disabled={player.muted}
-          className={player.muted ? "opacity-50" : ""}
+          value={muted ? 0 : volume}
+          disabled={muted}
+          className={muted ? "opacity-50" : ""}
           onChange={handleVolumeChange}
         />
       </div>
