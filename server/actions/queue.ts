@@ -26,6 +26,7 @@ export const getQueueSongs = withUser(async (user) => {
     db`SELECT s.id, s.title, s.cover_url, a.name AS artist_name, s.ext_type AS "extType"
     FROM queue AS q LEFT JOIN songs AS s ON q.song_id = s.id LEFT JOIN artists AS a ON s.artist_id = a.id
     WHERE q.user_id = ${user.id} ORDER BY rank ASC`,
+    user,
   );
 
   return { success: true, data: queueSongs as Song[] };
@@ -45,7 +46,7 @@ export const createQueueItem = withUser(async (input, user) => {
   if (!lastQueue) {
     newRank = new Lexorank("hzzzzz", "0");
   } else {
-    const lastRank = new Lexorank(lastQueue.rank);
+    const lastRank = Lexorank.from(lastQueue.rank);
     newRank = lastRank.increment();
   }
 
